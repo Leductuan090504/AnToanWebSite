@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test DDoS Protection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-section p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .log-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .log-success {
+            color: #4ade80;
+        }
+
+        .log-error {
+            color: #f87171;
+        }
+
+        .log-warning {
+            color: #fbbf24;
+        }
+
+        .log-info {
+            color: #60a5fa;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .clear-btn {
+            background: #ef4444;
+            margin-top: 10px;
+        }
+
+        .clear-btn:hover {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+
+        .config-info {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .config-info strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Test DDoS Protection</h1>
+        <p class="subtitle">Công cụ test bảo mật cho đồ án Web An Toàn</p>
+
+        <div class="config-info">
+            <strong>⚙️ Cấu hình hiện tại:</strong><br>
+            • General API: 100 requests/15 phút<br>
+            • Login: 10 requests/15 phút<br>
+            • Register: 5 requests/1 giờ<br>
+            • Change Password: 5 requests/1 giờ
+        </div>
+
+        <!-- Test 1: Login Spam -->
+        <div class="test-section">
+            <h2><span class="emoji">🔐</span> Test 1: Login Spam Attack</h2>
+            <p>Gửi 15 requests đăng nhập liên tục để test rate limiting. Hệ thống sẽ chặn sau 10 lần thử.</p>
+            <div class="button-group">
+                <button onclick="testLoginSpam()">🚀 Bắt đầu Test Login</button>
+                <button onclick="testLoginSpam(20)">⚡ Test với 20 requests</button>
+            </div>
+        </div>
+
+        <!-- Test 2: Register Spam -->
+        <div class="test-section">
+            <h2><span class="emoji">📝</span> Test 2: Register Spam Attack</h2>
+            <p>Gửi 8 requests đăng ký tài khoản. Hệ thống sẽ chặn sau 5 tài khoản.</p>
+            <div class="button-group">
+                <button onclick="testRegisterSpam()">🚀 Bắt đầu Test Register</button>
+            </div>
+        </div>
+
+        <!-- Test 3: General API Spam -->
+        <div class="test-section">
+            <h2><span class="emoji">🌐</span> Test 3: General API Spam</h2>
+            <p>Gửi 110 requests đến API products. Hệ thống sẽ chặn sau 100 requests.</p>
+            <div class="button-group">
+                <button onclick="testGeneralAPISpam()">🚀 Bắt đầu Test API</button>
+                <button onclick="testGeneralAPISpam(50)">⚡ Test với 50 requests</button>
+            </div>
+        </div>
+
+        <!-- Test 4: SQL Injection -->
+        <div class="test-section">
+            <h2><span class="emoji">💉</span> Test 4: SQL Injection Protection</h2>
+            <p>Thử các payload SQL injection. Hệ thống sẽ phát hiện và chặn.</p>
+            <div class="button-group">
+                <button onclick="testSQLInjection()">🚀 Test SQL Injection</button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalRequests">0</div>
+                <div class="stat-label">Tổng Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="blockedRequests">0</div>
+                <div class="stat-label">Bị Chặn (429)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="successRequests">0</div>
+                <div class="stat-label">Thành Công</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="errorRequests">0</div>
+                <div class="stat-label">Lỗi Khác</div>
+            </div>
+        </div>
+
+        <!-- Log Container -->
+        <div class="log-container" id="logContainer">
+            <div class="log-info">📋 Nhật ký test sẽ hiển thị ở đây...</div>
+        </div>
+
+        <button class="clear-btn" onclick="clearLogs()">🗑️ Xóa Logs</button>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api/v1';
+        let stats = {
+            total: 0,
+            blocked: 0,
+            success: 0,
+            error: 0
+        };
+
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            const timestamp = new Date().toLocaleTimeString('vi-VN');
+            entry.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function updateStats() {
+            document.getElementById('totalRequests').textContent = stats.total;
+            document.getElementById('blockedRequests').textContent = stats.blocked;
+            document.getElementById('successRequests').textContent = stats.success;
+            document.getElementById('errorRequests').textContent = stats.error;
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '<div class="log-info">📋 Logs đã được xóa. Sẵn sàng test mới...</div>';
+            stats = { total: 0, blocked: 0, success: 0, error: 0 };
+            updateStats();
+        }
+
+        async function testLoginSpam(count = 15) {
+            log(`🚀 Bắt đầu test Login Spam với ${count} requests...`, 'info');
+            
+            for (let i = 1; i <= count; i++) {
+                try {
+                    stats.total++;
+                    const response = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            email: 'test@example.com',
+                            password: 'Test123!@#',
+                            captchaId: 'test',
+                            captchaAnswer: '1234'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.status === 429) {
+                        stats.blocked++;
+                        log(`❌ Request ${i}: RATE LIMITED! ${data.message}`, 'error');
+                        log(`✅ Bảo vệ DDoS hoạt động! Đã chặn sau ${i} requests`, 'success');
+                        break;
+                    } else if (response.status === 400 || response.status === 401) {
+                        stats.error++;
+                        log(`⚠️ Request ${i}: ${response.status} - ${data.message}`, 'warning');
+                    } else {
+                        stats.success++;
+                        log(`✓ Request ${i}: ${response.status}`, 'success');
+                    }
+                    
+                    updateStats();
+                } catch (error) {
+                    stats.error++;
+                    log(`❌ Request ${i}: ${error.message}`, 'error');
+                    updateStats();
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            log('✅ Test Login Spam hoàn tất!', 'success');
+        }
+
+        async function testRegisterSpam() {
+            log('🚀 Bắt đầu test Register Spam với 8 requests...', 'info');
+            
+            for (let i = 1; i <= 8; i++) {
+                try {
+                    stats.total++;
+                    const response = await fetch(`${API_BASE}/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            email: `test${Date.now()}${i}@example.com`,
+                            firstName: 'Test',
+                            lastName: 'User',
+                            gender: 'male',
+                            age: 25,
+                            password: 'Test123!@#',
+                            confirmPassword: 'Test123!@#',
+                            birthDate: '2000-01-01'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.status === 429) {
+                        stats.blocked++;
+                        log(`❌ Request ${i}: RATE LIMITED! ${data.message}`, 'error');
+                        log(`✅ Bảo vệ DDoS hoạt động! Đã chặn sau ${i} requests`, 'success');
+                        break;
+                    } else if (response.status === 201) {
+                        stats.success++;
+                        log(`✓ Request ${i}: Đăng ký thành công`, 'success');
+                    } else {
+                        stats.error++;
+                        log(`⚠️ Request ${i}: ${response.status} - ${data.message}`, 'warning');
+                    }
+                    
+                    updateStats();
+                } catch (error) {
+                    stats.error++;
+                    log(`❌ Request ${i}: ${error.message}`, 'error');
+                    updateStats();
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            log('✅ Test Register Spam hoàn tất!', 'success');
+        }
+
+        async function testGeneralAPISpam(count = 110) {
+            log(`🚀 Bắt đầu test General API Spam với ${count} requests...`, 'info');
+            let blockedAt = 0;
+            
+            for (let i = 1; i <= count; i++) {
+                try {
+                    stats.total++;
+                    const response = await fetch(`${API_BASE}/products`, {
+                        method: 'GET',
+                    });
+                    
+                    if (response.status === 429) {
+                        if (blockedAt === 0) {
+                            blockedAt = i;
+                            stats.blocked++;
+                            const data = await response.json();
+                            log(`❌ Request ${i}: RATE LIMITED! ${data.message}`, 'error');
+                            log(`✅ Bảo vệ DDoS hoạt động! Đã chặn tại request ${i}`, 'success');
+                        }
+                        stats.blocked++;
+                    } else if (response.ok) {
+                        stats.success++;
+                        if (i % 20 === 0) {
+                            log(`✓ Request ${i}: OK`, 'success');
+                        }
+                    } else {
+                        stats.error++;
+                        log(`⚠️ Request ${i}: ${response.status}`, 'warning');
+                    }
+                    
+                    if (i % 10 === 0) {
+                        updateStats();
+                    }
+                } catch (error) {
+                    stats.error++;
+                    log(`❌ Request ${i}: ${error.message}`, 'error');
+                }
+            }
+            
+            updateStats();
+            log(`✅ Test General API hoàn tất! Bị chặn tại request: ${blockedAt}`, 'success');
+        }
+
+        async function testSQLInjection() {
+            log('🚀 Bắt đầu test SQL Injection Protection...', 'info');
+            
+            const maliciousInputs = [
+                { input: "admin' OR '1'='1", desc: "Classic OR injection" },
+                { input: "admin'--", desc: "Comment injection" },
+                { input: "admin' #", desc: "Hash comment" },
+                { input: "' OR 1=1--", desc: "OR 1=1" },
+                { input: "1' UNION SELECT NULL--", desc: "UNION injection" }
+            ];
+            
+            for (let test of maliciousInputs) {
+                try {
+                    stats.total++;
+                    const response = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            email: test.input,
+                            password: 'test',
+                            captchaId: 'test',
+                            captchaAnswer: '1234'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.status === 400 && data.message.includes('nguy hiểm')) {
+                        stats.blocked++;
+                        log(`✅ ${test.desc}: ĐÃ CHẶN! - ${data.message}`, 'success');
+                    } else {
+                        stats.error++;
+                        log(`⚠️ ${test.desc}: ${response.status} - ${data.message}`, 'warning');
+                    }
+                    
+                    updateStats();
+                } catch (error) {
+                    stats.error++;
+                    log(`❌ ${test.desc}: ${error.message}`, 'error');
+                    updateStats();
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 300));
+            }
+            
+            log('✅ Test SQL Injection hoàn tất!', 'success');
+        }
+
+        // Initialize
+        log('✅ Công cụ test đã sẵn sàng! Chọn một test để bắt đầu.', 'success');
+    </script>
+</body>
+</html>

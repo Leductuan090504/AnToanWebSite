@@ -1,0 +1,64 @@
+.register-form {
+    max-width: 400px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    font-family: sans-serif;
+  }
+  
+  .register-form h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .register-form input[type="text"],
+  .register-form input[type="email"],
+  .register-form input[type="password"],
+  .register-form input[type="date"],
+  .register-form input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+  
+  .register-form .name-fields {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .register-form .name-fields input {
+    flex: 1;
+  }
+  
+  .register-form .checkbox {
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  
+  .register-form .checkbox a {
+    color: #1976d2;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  
+  .register-form button {
+    width: 100%;
+    background-color: #2196f3;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  
+  .register-form button:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  
